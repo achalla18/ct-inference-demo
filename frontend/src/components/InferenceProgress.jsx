@@ -12,7 +12,7 @@ export default function InferenceProgress({ jobId, onComplete }) {
     const start = async () => {
       try {
         const res = await fetch(`/api/inference/${jobId}`, { method: 'POST' })
-        if (!res.ok && res.status !== 400) throw new Error('Failed to start')
+        if (!res.ok && res.status !== 400) throw new Error('Failed to start inference')
       } catch (e) {
         setLogs(l => [...l, `Error: ${e.message}`])
         return
@@ -38,39 +38,49 @@ export default function InferenceProgress({ jobId, onComplete }) {
     return () => { cancelled = true }
   }, [jobId])
 
+  // Auto-scroll log to bottom
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
   }, [logs])
 
-  const label = status === 'running' ? 'Running inference...'
-    : status === 'completed' ? 'Completed!'
-    : status === 'error' ? 'Error occurred'
-    : 'Initializing...'
+  const statusLabel = {
+    starting:  'Getting ready...',
+    running:   'Running inference...',
+    completed: 'Done — loading results',
+    error:     'Something went wrong',
+  }[status] ?? 'Working...'
+
+  const logClass = (line) => {
+    if (line.toLowerCase().includes('error')) return 'error'
+    if (line.toLowerCase().includes('done') || line.toLowerCase().includes('complet')) return 'success'
+    if (line.startsWith('Starting') || line.startsWith('Running')) return 'info'
+    return ''
+  }
 
   return (
     <div className="inference-page">
       <div className="inference-card">
         <div className="inference-header">
           <h2>
-            {status !== 'completed' && status !== 'error' && <span className="spinner"/>}
-            {label}
+            {status !== 'completed' && status !== 'error' && <span className="spinner" />}
+            {statusLabel}
           </h2>
-          <p>Job ID: <code style={{fontFamily:'var(--mono)',color:'var(--accent)',fontSize:'0.85rem'}}>{jobId}</code></p>
+          <p>Job ID: <code>{jobId}</code></p>
         </div>
+
         <div className="progress-section">
           <div className="progress-bar-bg">
-            <div className="progress-bar-fill" style={{width:`${progress}%`}} />
+            <div className="progress-bar-fill" style={{ width: `${progress}%` }} />
           </div>
           <div className="progress-pct">{progress}%</div>
+
           <div className="log-box" ref={logRef}>
-            {logs.length === 0 && <div className="log-line">Waiting for output...</div>}
-            {logs.map((line, i) => (
-              <div key={i} className={`log-line ${
-                line.toLowerCase().includes('error') ? 'error' :
-                line.toLowerCase().includes('done') || line.toLowerCase().includes('complet') ? 'success' :
-                line.startsWith('Starting') || line.startsWith('Running') ? 'info' : ''
-              }`}>{line}</div>
-            ))}
+            {logs.length === 0
+              ? <div className="log-line">Waiting for output...</div>
+              : logs.map((line, i) => (
+                  <div key={i} className={`log-line ${logClass(line)}`}>{line}</div>
+                ))
+            }
           </div>
         </div>
       </div>

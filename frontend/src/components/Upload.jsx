@@ -1,10 +1,12 @@
 import { useState, useRef, useCallback } from 'react'
 
-const organColors = {
+const ORGAN_COLORS = {
   Liver: '#E67E22', Spleen: '#E74C3C', 'Left Kidney': '#9B59B6',
   'Right Kidney': '#3498DB', Aorta: '#FF4757', Pancreas: '#F39C12',
   Stomach: '#2ECC71', Gallbladder: '#1ABC9C', Postcava: '#74B9FF',
 }
+
+const fmtSize = (b) => b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${(b / 1e3).toFixed(0)} KB`
 
 export default function Upload({ onUpload }) {
   const [file, setFile] = useState(null)
@@ -16,7 +18,7 @@ export default function Upload({ onUpload }) {
   const handleFile = (f) => {
     if (!f) return
     if (!f.name.endsWith('.nii') && !f.name.endsWith('.nii.gz')) {
-      setError('Please select a .nii or .nii.gz file')
+      setError('Only .nii and .nii.gz files are supported.')
       return
     }
     setError('')
@@ -47,15 +49,14 @@ export default function Upload({ onUpload }) {
     }
   }
 
-  const fmtSize = (b) => b > 1e6 ? `${(b/1e6).toFixed(1)} MB` : `${(b/1e3).toFixed(0)} KB`
-
   return (
     <div className="upload-page">
       <div className="upload-hero">
         <h1>AI-Powered <span>CT Segmentation</span></h1>
-        <p>Upload a CT scan to automatically segment abdominal organs using the SuPreM model.</p>
+        <p>Upload a CT scan and the SuPreM model will automatically segment your abdominal organs.</p>
       </div>
 
+      {/* File drop / select */}
       {!file ? (
         <div
           className={`dropzone ${dragOver ? 'drag-over' : ''}`}
@@ -64,16 +65,16 @@ export default function Upload({ onUpload }) {
           onDragLeave={() => setDragOver(false)}
           onClick={() => inputRef.current.click()}
         >
-          <span className="dropzone-icon">🫀</span>
+          <span className="dropzone-icon"></span>
           <h2>Drop your CT scan here</h2>
-          <p>or click to browse your files</p>
+          <p>or click to browse</p>
           <span className="dropzone-btn">Select File</span>
-          <p className="file-formats">Accepted: .nii · .nii.gz</p>
+          <p className="file-formats">.nii · .nii.gz</p>
           <input ref={inputRef} type="file" accept=".nii,.nii.gz,application/gzip" hidden onChange={e => handleFile(e.target.files[0])} />
         </div>
       ) : (
         <div className="file-selected">
-          <span className="file-icon">🗂️</span>
+          <span className="file-icon">📄</span>
           <div className="file-info">
             <div className="fname">{file.name}</div>
             <div className="fsize">{fmtSize(file.size)}</div>
@@ -82,18 +83,19 @@ export default function Upload({ onUpload }) {
         </div>
       )}
 
-      {error && <p style={{color:'var(--error)', fontSize:'0.875rem'}}>{error}</p>}
+      {error && <p className="upload-error">{error}</p>}
 
       <button className="upload-submit" disabled={!file || uploading} onClick={handleSubmit}>
-        {uploading ? <><span className="spinner"/>Uploading...</> : '→ Run AI Inference'}
+        {uploading ? <><span className="spinner" />Uploading...</> : 'Run Analysis'}
       </button>
 
+      {/* Organs the model can detect */}
       <div className="model-info">
-        <h3>Segmentable Organs (SuPreM)</h3>
+        <h3>Detectable Organs</h3>
         <div className="organ-chips">
-          {Object.entries(organColors).map(([name, color]) => (
+          {Object.entries(ORGAN_COLORS).map(([name, color]) => (
             <div key={name} className="organ-chip">
-              <div className="organ-dot" style={{background: color}} />
+              <div className="organ-dot" style={{ background: color }} />
               {name}
             </div>
           ))}

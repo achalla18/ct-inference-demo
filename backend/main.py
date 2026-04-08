@@ -58,7 +58,7 @@ async def run_segmentation(job_id):
     seg_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        jobs[job_id]["logs"].append("Loading CT scan...")
+        jobs[job_id]["logs"].append("Loading scan...")
         jobs[job_id]["progress"] = 15
         await asyncio.sleep(0.5)
 
@@ -70,7 +70,7 @@ async def run_segmentation(job_id):
         jobs[job_id]["progress"] = 30
         await asyncio.sleep(0.5)
 
-        jobs[job_id]["logs"].append("Running organ segmentation...")
+        jobs[job_id]["logs"].append("Running segmentation...")
 
         def ellipsoid(s, cx, cy, cz, rx, ry, rz):
             x = np.linspace(-0.5, 0.5, s[0])

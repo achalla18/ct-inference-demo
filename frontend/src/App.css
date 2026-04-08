@@ -44,7 +44,7 @@ body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--t
 /* Dropzone */
 .dropzone { width: 100%; max-width: 540px; border: 2px dashed var(--border); background: var(--surface); padding: 48px 32px; text-align: center; cursor: pointer; border-radius: 8px; }
 .dropzone:hover, .dropzone.drag-over { border-color: var(--accent); }
-.dropzone-icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+.dropzone-icon { font-size: 2.5rem; margin-bottom: 16px; display: block; color: var(--accent); }
 .dropzone h2 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
 .dropzone p { font-size: 0.875rem; color: var(--muted); margin-bottom: 16px; }
 .dropzone-btn { display: inline-block; padding: 8px 20px; background: var(--accent); color: white; font-weight: 600; font-size: 0.875rem; cursor: pointer; border-radius: 4px; }
@@ -61,6 +61,7 @@ body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--t
 /* Upload button */
 .upload-submit { width: 100%; max-width: 540px; padding: 12px; border: none; border-radius: 6px; background: var(--accent); color: white; font-size: 1rem; font-weight: 600; cursor: pointer; }
 .upload-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+.upload-error { color: var(--error); font-size: 0.875rem; }
 
 /* Model info */
 .model-info { width: 100%; max-width: 540px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
@@ -75,6 +76,7 @@ body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--t
 .inference-header { padding: 20px 24px; border-bottom: 1px solid var(--border); }
 .inference-header h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; }
 .inference-header p { font-size: 0.875rem; color: var(--muted); }
+.inference-header code { font-family: monospace; color: var(--accent); font-size: 0.85rem; }
 .progress-section { padding: 24px; }
 .progress-bar-bg { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
 .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }

@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Niivue } from '@niivue/niivue'
 
 const ORGANS = {
-  aorta:        { label: 'Aorta',         color: '#FF4757' },
-  gall_bladder: { label: 'Gallbladder',   color: '#1ABC9C' },
-  kidney_left:  { label: 'Left Kidney',   color: '#9B59B6' },
-  kidney_right: { label: 'Right Kidney',  color: '#3498DB' },
-  liver:        { label: 'Liver',         color: '#E67E22' },
-  pancreas:     { label: 'Pancreas',      color: '#F39C12' },
-  postcava:     { label: 'Postcava',      color: '#74B9FF' },
-  spleen:       { label: 'Spleen',        color: '#E74C3C' },
-  stomach:      { label: 'Stomach',       color: '#2ECC71' },
+  aorta:        { label: 'Aorta',        color: '#FF4757' },
+  gall_bladder: { label: 'Gallbladder',  color: '#1ABC9C' },
+  kidney_left:  { label: 'Left Kidney',  color: '#9B59B6' },
+  kidney_right: { label: 'Right Kidney', color: '#3498DB' },
+  liver:        { label: 'Liver',        color: '#E67E22' },
+  pancreas:     { label: 'Pancreas',     color: '#F39C12' },
+  postcava:     { label: 'Postcava',     color: '#74B9FF' },
+  spleen:       { label: 'Spleen',       color: '#E74C3C' },
+  stomach:      { label: 'Stomach',      color: '#2ECC71' },
 }
 
 const VIEWS = ['multiplanar', 'axial', 'sagittal', 'coronal', '3d']
@@ -24,6 +24,7 @@ export default function ResultsViewer({ jobId, jobData, onReset }) {
   const [loading, setLoading] = useState(true)
   const [selectedOrgan, setSelectedOrgan] = useState(null)
 
+  // Load CT and overlay volumes
   useEffect(() => {
     if (!canvasRef.current) return
     let nv
@@ -72,24 +73,27 @@ export default function ResultsViewer({ jobId, jobData, onReset }) {
       <aside className="results-sidebar">
         <div className="sidebar-section">
           <h3>Segmented Organs</h3>
-          {organs.map(id => {
-            const o = ORGANS[id] || { label: id, color: '#888' }
-            return (
-              <div
-                key={id}
-                className={`organ-item ${selectedOrgan === id ? 'selected' : ''}`}
-                onClick={() => setSelectedOrgan(selectedOrgan === id ? null : id)}
-              >
-                <div className="organ-dot-lg" style={{background: o.color}} />
-                <span className="organ-label">{o.label}</span>
-                <span className="organ-check">✓</span>
-              </div>
-            )
-          })}
+          {organs.length === 0
+            ? <p style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>No organs detected.</p>
+            : organs.map(id => {
+                const o = ORGANS[id] || { label: id, color: '#888' }
+                return (
+                  <div
+                    key={id}
+                    className={`organ-item ${selectedOrgan === id ? 'selected' : ''}`}
+                    onClick={() => setSelectedOrgan(selectedOrgan === id ? null : id)}
+                  >
+                    <div className="organ-dot-lg" style={{ background: o.color }} />
+                    <span className="organ-label">{o.label}</span>
+                    <span className="organ-check">✓</span>
+                  </div>
+                )
+              })
+          }
         </div>
 
         <div className="sidebar-section">
-          <h3>View Mode</h3>
+          <h3>View</h3>
           <div className="view-mode-grid">
             {VIEWS.map(v => (
               <button
@@ -105,7 +109,7 @@ export default function ResultsViewer({ jobId, jobData, onReset }) {
 
         <div className="sidebar-section">
           <h3>Overlay</h3>
-          <label className="toggle-row" style={{marginBottom:'14px'}}>
+          <label className="toggle-row" style={{ marginBottom: '14px' }}>
             <input type="checkbox" checked={showOverlay} onChange={e => setShowOverlay(e.target.checked)} />
             Show segmentation
           </label>
@@ -125,7 +129,7 @@ export default function ResultsViewer({ jobId, jobData, onReset }) {
         {loading && (
           <div className="viewer-loading">
             <div className="big-spinner" />
-            <p>Loading CT viewer...</p>
+            <p>Loading viewer...</p>
           </div>
         )}
       </div>
